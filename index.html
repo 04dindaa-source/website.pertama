@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Jatim Ultra - Super App Provinsi</title>
+    
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root { --primary: #0ea5e9; --secondary: #6366f1; --surface: #f8fafc; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; background-image: radial-gradient(#e2e8f0 1px, transparent 1px); background-size: 24px 24px; }
+        
+        /* Glassmorphism & Utilities */
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.3); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        
+        /* Animations */
+        .fade-in { animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .pulse-live { animation: pulseLive 2s infinite; }
+        @keyframes pulseLive { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+        .chat-enter { animation: slideUp 0.3s ease-out forwards; }
+        @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .loader { border: 3px solid #f3f3f3; border-radius: 50%; border-top: 3px solid #3b82f6; width: 24px; height: 24px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* Markdown Styles */
+        .prose h1 { font-size: 1.5em; font-weight: bold; margin-bottom: 0.5em; }
+        .prose h2 { font-size: 1.25em; font-weight: bold; margin-bottom: 0.5em; margin-top: 1em; }
+        .prose h3 { font-size: 1.1em; font-weight: bold; margin-bottom: 0.5em; }
+        .prose ul { list-style-type: disc; padding-left: 1.5em; margin-bottom: 1em; }
+        .prose ol { list-style-type: decimal; padding-left: 1.5em; margin-bottom: 1em; }
+        .prose li { margin-bottom: 0.3em; }
+        .prose p { margin-bottom: 0.8em; line-height: 1.6; }
+        .prose strong { color: #1e293b; font-weight: 700; }
+    </style>
+</head>
+
+<body class="text-slate-800 h-screen overflow-hidden flex flex-col md:flex-row">
+
+    <!-- Mobile Header -->
+    <header class="md:hidden glass p-4 flex justify-between items-center z-40 fixed top-0 w-full shadow-sm">
+        <div class="flex items-center gap-2">
+            <div class="bg-gradient-to-tr from-blue-600 to-cyan-500 w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold shadow-lg">J</div>
+            <h1 class="font-bold text-lg tracking-tight">Jatim<span class="text-blue-600">Ultra</span></h1>
+        </div>
+        <div class="relative cursor-pointer" onclick="app.features.toggleNotif()">
+            <i class="ph-bold ph-bell text-xl text-slate-600"></i>
+            <span class="absolute top-0 right-0 w-2.5 h-2.5 bg-red-500 rounded-full border border-white"></span>
+        </div>
+    </header>
+
+    <!-- Sidebar Desktop -->
+    <nav class="hidden md:flex flex-col w-72 bg-white border-r border-slate-200 h-full z-30 shadow-lg relative">
+        <div class="p-6 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center text-white font-bold text-2xl shadow-blue-500/30 shadow-lg">J</div>
+                <div>
+                    <h1 class="font-bold text-xl text-slate-900 leading-none">Jatim Ultra</h1>
+                    <span class="text-[10px] font-bold text-slate-400 tracking-widest uppercase">AI + Google Search</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto py-4 px-3 space-y-1 custom-scrollbar">
+            <button onclick="app.nav.to('dashboard')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-blue-50 hover:text-blue-600">
+                <i class="ph-fill ph-squares-four text-xl"></i> Dashboard
+            </button>
+            <div class="mt-6 mb-2 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Layanan Publik</div>
+            <button onclick="app.nav.to('lapor')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-600"><i class="ph-fill ph-megaphone text-xl"></i> Lapor Warga</button>
+            <button onclick="app.nav.to('health')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-600"><i class="ph-fill ph-heartbeat text-xl"></i> Kesehatan</button>
+            <button onclick="app.nav.to('career')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-600"><i class="ph-fill ph-briefcase text-xl"></i> Karir & SDM</button>
+            <button onclick="app.nav.to('samsat')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-600"><i class="ph-fill ph-car text-xl"></i> E-Samsat</button>
+            <button onclick="app.nav.to('cctv')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-600"><i class="ph-fill ph-video-camera text-xl"></i> CCTV Pantau</button>
+
+            <div class="mt-6 mb-2 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Ekonomi & Gaya Hidup</div>
+            <button onclick="app.nav.to('news')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-600"><i class="ph-fill ph-newspaper text-xl"></i> Berita</button>
+            <button onclick="app.nav.to('wisata')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-600"><i class="ph-fill ph-mountains text-xl"></i> Wisata</button>
+            <button onclick="app.nav.to('pasar')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-600"><i class="ph-fill ph-shopping-bag text-xl"></i> UMKM Market</button>
+            <button onclick="app.nav.to('bahari')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-600"><i class="ph-fill ph-anchor text-xl"></i> Bahari</button>
+            <button onclick="app.nav.to('agro')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-600"><i class="ph-fill ph-plant text-xl"></i> Agraris</button>
+            <button onclick="app.nav.to('trans')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-600"><i class="ph-fill ph-train text-xl"></i> Transportasi</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 relative h-full overflow-hidden pt-16 md:pt-0" id="main-content-wrapper">
+        <div id="main-content" class="h-full overflow-y-auto pb-24 md:pb-0 scroll-smooth"></div>
+    </main>
+
+    <!-- Notif Panel -->
+    <div id="notif-panel" class="fixed top-16 right-4 w-80 bg-white rounded-2xl shadow-2xl border border-slate-100 hidden z-50 overflow-hidden transform transition-all origin-top-right">
+        <div class="p-4 border-b bg-slate-50 flex justify-between">
+            <h4 class="font-bold text-sm">Notifikasi</h4>
+            <button onclick="app.features.toggleNotif()"><i class="ph-bold ph-x"></i></button>
+        </div>
+        <div class="p-2 space-y-2">
+            <div class="p-3 bg-blue-50 rounded-lg text-xs">📢 <b>Info Cuaca:</b> Hujan lebat diprediksi di Malang sore ini.</div>
+            <div class="p-3 bg-green-50 rounded-lg text-xs">✅ <b>Laporan Selesai:</b> Jalan berlubang di Gubeng telah diperbaiki.</div>
+        </div>
+    </div>
+
+    <!-- Cak Jatim FAB -->
+    <div class="fixed bottom-24 md:bottom-8 right-4 z-40 flex flex-col items-end gap-3">
+        <button onclick="app.ai.open()" class="w-14 h-14 bg-slate-900 text-white rounded-full shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all group relative">
+            <i class="ph-fill ph-chat-teardrop-text text-2xl group-hover:hidden"></i>
+            <i class="ph-fill ph-robot text-2xl hidden group-hover:block"></i>
+            <span class="absolute top-0 right-0 w-4 h-4 bg-green-500 border-2 border-slate-900 rounded-full animate-bounce"></span>
+        </button>
+    </div>
+
+    <!-- Cak Jatim Chat Window -->
+    <div id="cak-jatim-window" class="fixed bottom-24 right-4 z-50 hidden w-[90vw] md:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden chat-enter flex flex-col h-[500px] max-h-[70vh]">
+        <div class="bg-gradient-to-r from-blue-600 to-blue-700 p-4 flex justify-between items-center text-white">
+            <div class="flex items-center gap-3"><div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-xl">🤖</div><div><h4 class="font-bold text-sm">Cak Jatim AI</h4><p class="text-[10px] opacity-90">Terhubung Google Search</p></div></div>
+            <button onclick="app.ai.toggleChat()" class="hover:bg-white/20 p-2 rounded-lg"><i class="ph-bold ph-x"></i></button>
+        </div>
+        <div id="chat-messages" class="flex-1 p-4 overflow-y-auto bg-slate-50 space-y-4 text-sm">
+            <div class="flex gap-3"><div class="w-8 h-8 bg-blue-100 rounded-full flex-shrink-0 flex items-center justify-center text-sm border border-blue-200">🤖</div><div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 text-slate-700">Halo rek! 👋 Aku <strong>Cak Jatim</strong>. Aku bisa golek info terbaru teko Google. Takon cuaca, berita, utowo info wisata sing paling anyar!</div></div>
+        </div>
+        <div class="p-3 bg-white border-t"><form onsubmit="event.preventDefault(); app.ai.sendMessage()" class="flex gap-2 relative"><input type="text" id="chat-input" class="flex-1 border border-slate-200 rounded-xl pl-4 pr-12 py-2 text-sm" placeholder="Tanya apa saja..."><button type="submit" class="absolute right-2 top-2 text-blue-600"><i class="ph-bold ph-paper-plane-right text-lg"></i></button></form></div>
+    </div>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="md:hidden bg-white border-t border-slate-200 flex justify-around p-2 fixed bottom-0 w-full z-30 pb-safe shadow-lg">
+        <button onclick="app.nav.to('dashboard')" class="flex flex-col items-center p-2 text-blue-600"><i class="ph-fill ph-squares-four text-xl"></i><span class="text-[9px] font-bold mt-1">Home</span></button>
+        <button onclick="app.nav.to('news')" class="flex flex-col items-center p-2 text-slate-400"><i class="ph-bold ph-newspaper text-xl"></i><span class="text-[9px] font-medium mt-1">Berita</span></button>
+        <button onclick="app.nav.to('lapor')" class="flex flex-col items-center p-2 text-slate-400"><div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-full flex items-center justify-center text-white shadow-lg -mt-8 border-4 border-slate-50"><i class="ph-fill ph-megaphone text-xl"></i></div></button>
+        <button onclick="app.nav.to('trans')" class="flex flex-col items-center p-2 text-slate-400"><i class="ph-bold ph-train text-xl"></i><span class="text-[9px] font-medium mt-1">Trans</span></button>
+        <button onclick="app.nav.to('pasar')" class="flex flex-col items-center p-2 text-slate-400"><i class="ph-bold ph-shopping-bag text-xl"></i><span class="text-[9px] font-medium mt-1">Pasar</span></button>
+    </nav>
+
+    <!-- Modal & Toast -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black/60 z-[60] hidden backdrop-blur-sm transition-opacity opacity-0" onclick="app.utils.closeModal()"></div>
+    <div id="modal-content" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-[70] w-[95%] max-w-lg bg-white rounded-2xl shadow-2xl hidden p-0 overflow-hidden"></div>
+    <div id="toast" class="fixed top-4 right-4 z-[80] transform -translate-y-32 transition-all bg-slate-900 text-white px-6 py-4 rounded-xl shadow-xl flex gap-4"><div id="toast-icon"></div><div><h4 id="toast-title" class="font-bold text-sm"></h4><p id="toast-msg" class="text-xs text-slate-300"></p></div></div>
+
+    <script>
+        const apiKey = ""; 
+
+        const app = {
+            state: { view: 'dashboard', wisataFilter: 'gunung', newsFilter: 'Semua' },
+            db: {
+                news: [
+                    { id: 1, title: "Jembatan Suramadu Dipercantik LED Baru", cat: "Infra", img: "🌉", time: "1j lalu", content: "Pemerintah Provinsi Jawa Timur menganggarkan dana khusus untuk peremajaan sistem pencahayaan di Jembatan Suramadu. Lampu LED warna-warni ini diharapkan dapat meningkatkan daya tarik wisata malam hari dan mempercantik ikon Jawa Timur tersebut." },
+                    { id: 2, title: "Panen Raya Mangga di Probolinggo Tembus Pasar Ekspor", cat: "Ekonomi", img: "🥭", time: "3j lalu", content: "Petani mangga di Probolinggo merayakan panen raya tahun ini dengan senyum lebar. Mangga arumanis dan manalagi kualitas super kini berhasil menembus pasar ekspor ke Singapura, Jepang, dan beberapa negara Eropa." },
+                    { id: 3, title: "Reog Ponorogo Resmi Diakui Warisan Dunia UNESCO", cat: "Budaya", img: "🦁", time: "5j lalu", content: "Kabar gembira bagi seluruh masyarakat Jawa Timur dan Indonesia. Seni pertunjukan Reog Ponorogo akhirnya resmi diakui oleh UNESCO sebagai Warisan Budaya Tak Benda, memastikan pelestarian budaya ini untuk generasi mendatang." },
+                    { id: 4, title: "Startup Surabaya Ciptakan Alat Deteksi Banjir Murah", cat: "Tekno", img: "💡", time: "1h lalu", content: "Sekelompok pemuda kreatif dari Surabaya berhasil menciptakan alat deteksi banjir berbasis IoT dengan biaya produksi rendah. Alat ini akan dipasang di titik-titik rawan banjir di Surabaya Barat untuk memberikan peringatan dini kepada warga." },
+                    { id: 5, title: "Persik Kediri Menang Telak di Kandang Lawan", cat: "Olahraga", img: "⚽", time: "1h lalu", content: "Skuad Macan Putih, Persik Kediri, tampil trengginas dalam laga tandang sore tadi. Mereka berhasil mencuri 3 poin penuh dengan skor meyakinkan 3-0, memperbaiki posisi mereka di klasemen sementara Liga 1." },
+                    { id: 6, title: "Tol Probowangi Seksi 3 Dikebut Siang Malam", cat: "Infra", img: "🛣️", time: "2h lalu", content: "Pembangunan Jalan Tol Probolinggo-Banyuwangi (Probowangi) Seksi 3 terus dikebut pengerjaannya selama 24 jam. Proyek strategis nasional ini diharapkan dapat mengurai kemacetan jalur pantura dan mempercepat distribusi logistik." },
+                    { id: 7, title: "Festival Jazz Gunung Bromo Segera Digelar", cat: "Event", img: "🎷", time: "2h lalu", content: "Event musik tahunan Jazz Gunung Bromo akan kembali digelar bulan depan. Sejumlah musisi jazz papan atas nasional dan internasional dipastikan akan memeriahkan panggung terbuka dengan latar belakang keindahan Gunung Bromo." },
+                    { id: 8, title: "Harga Cabai Rawit di Pasar Tradisional Mulai Turun", cat: "Ekonomi", img: "📉", time: "3h lalu", content: "Setelah sempat melambung tinggi, harga cabai rawit di sejumlah pasar tradisional di Jawa Timur mulai menunjukkan penurunan. Hal ini disebabkan oleh mulai masuknya masa panen di beberapa sentra penghasil cabai." },
+                    { id: 9, title: "Inovasi Robot Pelayan di RSUD Dr. Soetomo", cat: "Kesehatan", img: "🏥", time: "4h lalu", content: "RSUD Dr. Soetomo Surabaya meluncurkan inovasi robot pelayan untuk membantu tenaga medis. Robot ini bertugas mengantarkan obat dan makanan ke ruang isolasi, mengurangi risiko penularan penyakit." },
+                    { id: 10, title: "Peringatan Dini Cuaca Ekstrem: Waspada Angin Kencang", cat: "Cuaca", img: "🌪️", time: "5h lalu", content: "BMKG Juanda mengeluarkan peringatan dini terkait potensi cuaca ekstrem di beberapa wilayah Jawa Timur. Masyarakat diimbau untuk mewaspadai hujan lebat disertai angin kencang dan petir pada sore hingga malam hari." }
+                ],
+                products: [
+                    { name: "Sambal Bu Rudy", price: 28000, img: "🌶️" }, { name: "Apel Malang", price: 35000, img: "🍎" },
+                    { name: "Batik Madura", price: 250000, img: "👘" }, { name: "Ledre", price: 15000, img: "🍌" }
+                ],
+                mountains: [{name: "Gn. Semeru", image: "🏔️", desc: "Atap Pulau Jawa"}, {name: "Gn. Bromo", image: "🌋", desc: "Sunrise terbaik"}],
+                beaches: [{name: "Papuma", image: "🏖️", desc: "Pasir putih"}, {name: "Klayar", image: "🌊", desc: "Seruling samudra"}],
+                waterfalls: [{name: "Tumpak Sewu", image: "🚿", desc: "Niagara Jatim"}],
+                historical: [{name: "Trowulan", image: "🏛️", desc: "Majapahit"}, {name: "Penataran", image: "🛕", desc: "Candi terbesar"}]
+            },
+
+            init() { this.nav.to('dashboard'); setTimeout(() => app.utils.toast("Info", "Terhubung dengan Google Search", "🌐"), 1000); },
+
+            nav: {
+                to(p) {
+                    app.state.view = p;
+                    document.querySelectorAll('.nav-item, .mobile-nav-item').forEach(el => el.classList.remove('text-blue-600', 'bg-blue-50'));
+                    const active = document.querySelector(`.nav-item[onclick="app.nav.to('${p}')"]`);
+                    if(active) active.classList.add('text-blue-600', 'bg-blue-50');
+                    document.getElementById('main-content').innerHTML = app.views[p]();
+                    document.getElementById('main-content').scrollTop = 0;
+                    if(app.hooks[p]) app.hooks[p]();
+                }
+            },
+
+            views: {
+                dashboard: () => `
+                    <div class="fade-in pb-24">
+                        <div class="bg-slate-900 text-white p-8 md:rounded-bl-[3rem] relative overflow-hidden">
+                            <div class="relative z-10">
+                                <h2 class="text-3xl font-bold">Sugeng Rawuh 👋</h2>
+                                <p class="text-slate-400 text-sm">Jatim Ultra v12 - AI + Google Grounding</p>
+                                <div class="mt-6 flex gap-4 overflow-x-auto no-scrollbar">
+                                    <div class="bg-white/10 p-3 rounded-xl min-w-[100px] cursor-pointer hover:bg-white/20 transition-all" onclick="app.ai.askWeather('Surabaya')"><p class="text-xs text-slate-300">Surabaya</p><p class="font-bold text-sm mt-1">Cek AI ⛅</p></div>
+                                    <div class="bg-white/10 p-3 rounded-xl min-w-[100px] cursor-pointer hover:bg-white/20 transition-all" onclick="app.ai.askWeather('Malang')"><p class="text-xs text-slate-300">Malang</p><p class="font-bold text-sm mt-1">Cek AI 🌧️</p></div>
+                                    <div class="bg-white/10 p-3 rounded-xl min-w-[100px] cursor-pointer hover:bg-white/20 transition-all" onclick="app.ai.askWeather('Banyuwangi')"><p class="text-xs text-slate-300">Banyuwangi</p><p class="font-bold text-sm mt-1">Cek AI ☀️</p></div>
+                                </div>
+                            </div>
+                            <div class="absolute right-0 top-0 w-64 h-64 bg-blue-600 rounded-full blur-[80px] opacity-20"></div>
+                        </div>
+                        <div class="px-6 -mt-8 relative z-20 grid grid-cols-2 md:grid-cols-4 gap-4">
+                            ${[['lapor','Lapor','bg-red-100','text-red-600','ph-megaphone'],['samsat','Pajak','bg-blue-100','text-blue-600','ph-car'],['health','RSUD','bg-teal-100','text-teal-600','ph-heartbeat'],['pasar','Pasar','bg-orange-100','text-orange-600','ph-storefront']].map(i=>`<div onclick="app.nav.to('${i[0]}')" class="bg-white p-4 rounded-2xl shadow-lg flex flex-col items-center cursor-pointer hover:scale-105 transition-transform"><div class="w-10 h-10 ${i[2]} ${i[3]} rounded-full flex items-center justify-center text-xl mb-2"><i class="ph-fill ${i[4]}"></i></div><span class="text-xs font-bold">${i[1]}</span></div>`).join('')}
+                        </div>
+                        <div class="p-6 space-y-6">
+                            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                                <h3 class="font-bold mb-3 flex items-center gap-2"><i class="ph-fill ph-calendar text-blue-600"></i> Event Jatim</h3>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between border-b pb-2"><span class="text-sm">Jember Fashion Carnaval</span><span class="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded">Agustus</span></div>
+                                    <div class="flex justify-between border-b pb-2"><span class="text-sm">Jazz Gunung Bromo</span><span class="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded">Juli</span></div>
+                                    <div class="flex justify-between"><span class="text-sm">Gandrung Sewu</span><span class="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded">Oktober</span></div>
+                                </div>
+                            </div>
+                            <div class="bg-gradient-to-r from-red-500 to-pink-600 rounded-2xl p-5 text-white flex justify-between items-center cursor-pointer hover:brightness-110 transition-all" onclick="app.utils.modal('Tombol Panik Diaktifkan! Lokasi dikirim ke polisi terdekat.')">
+                                <div><h3 class="font-bold">Tombol Panik</h3><p class="text-xs opacity-90">Tekan saat darurat</p></div>
+                                <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-2xl animate-pulse"><i class="ph-fill ph-warning"></i></div>
+                            </div>
+                        </div>
+                    </div>`,
+                
+                wisata: () => {
+                    let items = app.state.wisataFilter === 'gunung' ? app.db.mountains : (app.state.wisataFilter === 'pantai' ? app.db.beaches : (app.state.wisataFilter === 'airterjun' ? app.db.waterfalls : app.db.historical));
+                    return `<div class="p-6 md:p-10 space-y-6 fade-in pb-24 md:pb-10"><div class="flex justify-between items-center mb-4"><h2 class="text-2xl font-bold text-slate-900">Jatim Explore</h2><div class="flex bg-white p-1 rounded-xl border border-slate-200 shadow-sm">${['gunung', 'pantai', 'airterjun', 'sejarah'].map(t => `<button onclick="app.features.filterWisata('${t}')" class="px-3 py-1 rounded-lg text-xs font-bold capitalize ${app.state.wisataFilter === t ? 'bg-slate-900 text-white shadow-md' : 'text-slate-500 hover:bg-slate-100'} transition-all">${t}</button>`).join('')}</div></div><div class="bg-gradient-to-r from-purple-500 to-indigo-600 rounded-2xl p-6 text-white flex justify-between items-center shadow-lg mb-6 hover:shadow-xl transition-all"><div><h3 class="font-bold text-lg">Trip Planner AI</h3><p class="text-xs text-purple-100">Rencanakan liburan dengan Google Search.</p></div><button onclick="app.features.planTrip()" class="bg-white text-purple-600 px-4 py-2 rounded-lg text-xs font-bold shadow hover:scale-105 transition-all">Buat Rencana ✨</button></div><div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">${items.map(i => `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-xl transition-all group"><div class="h-36 bg-slate-100 flex items-center justify-center text-6xl group-hover:scale-110 transition-transform duration-500">${i.image}</div><div class="p-4"><h3 class="font-bold text-slate-900">${i.name}</h3><button onclick="app.features.askGuide('${i.name}')" class="mt-3 w-full bg-blue-50 text-blue-600 text-xs font-bold py-2 rounded-lg hover:bg-blue-600 hover:text-white transition-all">Guide AI</button></div></div>`).join('')}</div></div>`;
+                },
+                health: () => `<div class="p-6 md:p-10 space-y-6 fade-in pb-24 md:pb-10"><h2 class="text-2xl font-bold text-slate-900">Kesehatan</h2><div class="bg-gradient-to-br from-teal-500 to-emerald-600 p-8 rounded-3xl text-white shadow-xl max-w-3xl mx-auto"><h3 class="font-bold text-xl mb-1">Cegah Stunting AI</h3><p class="text-teal-100 text-sm mb-6">Analisis gizi anak dengan data medis terkini.</p><div class="space-y-4"><input id="child-age" type="text" class="w-full bg-white/20 border border-white/30 rounded-xl px-4 py-3 text-white placeholder-teal-100 focus:outline-none" placeholder="Usia Anak"><textarea id="child-menu" class="w-full bg-white/20 border border-white/30 rounded-xl px-4 py-3 text-white placeholder-teal-100 h-24 focus:outline-none" placeholder="Menu makan..."></textarea><button onclick="app.features.analyzeStunting()" class="w-full bg-white text-teal-700 font-bold py-3 rounded-xl hover:bg-teal-50 hover:scale-105 transition-all">Analisis Gizi</button></div></div></div>`,
+                trans: () => `<div class="p-6 md:p-10 space-y-6 fade-in pb-24 md:pb-10"><h2 class="text-2xl font-bold text-slate-900">Transportasi</h2><div class="grid lg:grid-cols-3 gap-8"><div class="lg:col-span-2 space-y-6"><div class="bg-white p-6 rounded-2xl shadow-lg border border-slate-100"><div class="grid md:grid-cols-2 gap-4 mb-4"><div><label class="text-xs font-bold text-slate-400 uppercase">Dari</label><input id="tr-from" value="Surabaya (SUB)" class="w-full border-b-2 border-slate-100 py-2 outline-none font-medium transition-all focus:border-blue-500"></div><div><label class="text-xs font-bold text-slate-400 uppercase">Tujuan</label><input id="tr-to" value="Banyuwangi (BWX)" class="w-full border-b-2 border-slate-100 py-2 outline-none font-medium transition-all focus:border-blue-500"></div></div><div class="flex gap-3"><button onclick="app.features.searchTransport()" class="flex-1 bg-slate-900 text-white font-bold py-3 rounded-xl hover:bg-slate-800 shadow-lg transition-all hover:scale-[1.02]">Cari Tiket</button><button onclick="app.features.aiRoute()" class="px-5 bg-purple-100 text-purple-700 rounded-xl hover:bg-purple-200 transition-all hover:scale-105"><i class="ph-bold ph-magic-wand text-xl"></i></button></div></div><div id="trans-results" class="hidden space-y-4"><div class="bg-white p-5 rounded-xl border border-slate-200 flex justify-between items-center hover:border-blue-500 cursor-pointer shadow-sm group hover:shadow-md transition-all"><div class="flex items-center gap-4"><div class="w-12 h-12 bg-orange-50 rounded-lg flex items-center justify-center text-2xl">🚆</div><div><h4 class="font-bold text-slate-900">KA Probowangi</h4><p class="text-xs text-slate-500">04:30 SUB ➝ 11:30 BWX</p></div></div><div class="text-right"><div class="text-lg font-bold text-blue-600">Rp 56.000</div><button onclick="app.features.selectSeat('KA Probowangi', 56000)" class="mt-1 bg-blue-600 text-white text-xs font-bold px-4 py-1.5 rounded-lg hover:bg-blue-700 transition-all">Pilih</button></div></div></div></div><div class="bg-slate-900 text-white p-6 rounded-2xl h-fit shadow-lg"><h3 class="font-bold mb-4">Status Keberangkatan</h3><div class="space-y-4"><div class="flex justify-between border-b border-slate-700 pb-2"><span class="text-sm">Bungurasih</span><span class="text-green-400 text-xs font-bold">Lancar</span></div><div class="flex justify-between border-b border-slate-700 pb-2"><span class="text-sm">Gubeng</span><span class="text-yellow-400 text-xs font-bold">Padat</span></div></div></div></div></div>`,
+                bahari: () => `<div class="p-6 md:p-10 space-y-8 fade-in pb-24 md:pb-10"><h2 class="text-3xl font-bold text-slate-900">Jatim Bahari</h2><div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"><div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-100"><h3 class="font-bold text-slate-900 mb-4">Pasar Ikan</h3><div class="chart-wrapper"><canvas id="fishChart"></canvas></div></div><div class="bg-gradient-to-br from-blue-600 to-blue-800 p-6 rounded-2xl text-white shadow-lg"><div><h3 class="font-bold text-lg mb-2">Kalkulator Melaut</h3><div class="space-y-2"><input id="input-bbm" class="w-full mt-2 p-2 rounded text-black bg-white/90" placeholder="BBM (L)"><input id="input-catch" class="w-full mt-2 p-2 rounded text-black bg-white/90" placeholder="Target (Kg)"><button onclick="app.features.calcProfit()" class="w-full mt-4 bg-white text-blue-600 font-bold py-2 rounded shadow-md hover:bg-blue-50 transition-all">Hitung</button><div id="result-calc" class="mt-4 font-bold text-xl hidden bg-white/20 p-2 rounded text-center backdrop-blur-sm">Rp 0</div></div></div></div></div></div>`,
+                agro: () => `<div class="p-6 md:p-10 space-y-8 fade-in pb-24 md:pb-10"><h2 class="text-3xl font-bold text-slate-900">Agro Cerdas</h2><div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"><div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-100"><h3 class="font-bold text-slate-900 mb-4">Harga Cabai</h3><div class="chart-wrapper"><canvas id="agroChart"></canvas></div></div><div class="bg-gradient-to-br from-green-600 to-emerald-800 p-6 rounded-2xl text-white shadow-lg"><div><h3 class="font-bold text-lg mb-2">Dr. Tani AI</h3><textarea id="ai-agro-input" class="w-full bg-green-900/50 border border-green-500 rounded-lg px-3 py-2 text-sm text-white h-20 placeholder-green-200 mb-3 focus:bg-green-900/70 outline-none" placeholder="Gejala tanaman..."></textarea><button onclick="app.features.askAgro()" class="w-full bg-white text-green-900 font-bold py-2 rounded-xl shadow-md hover:bg-green-50 transition-all">Diagnosa</button></div></div></div></div>`,
+                pasar: () => `<div class="p-6 md:p-10 space-y-6 fade-in pb-24 md:pb-10"><h2 class="text-3xl font-bold text-slate-900">UMKM</h2><button onclick="app.features.consultUMKM()" class="bg-orange-500 text-white px-4 py-2 rounded-lg font-bold mb-4 shadow hover:bg-orange-600 transition-all w-full md:w-auto">Konsultan Bisnis AI</button><div class="grid grid-cols-2 md:grid-cols-4 gap-4">${app.db.products.map(p=>`<div class="bg-white p-4 rounded-xl border border-slate-200 hover:shadow-lg transition-all"><div class="text-4xl text-center mb-2">${p.img}</div><h3 class="font-bold text-sm truncate">${p.name}</h3><p class="text-blue-600 font-bold text-xs">Rp ${p.price}</p><button onclick="app.utils.toast('Masuk Keranjang', '${p.name} added', '🛒')" class="w-full mt-2 bg-slate-900 text-white text-xs py-1.5 rounded font-bold hover:bg-slate-700 transition-all">Beli</button></div>`).join('')}</div></div>`,
+                career: () => `<div class="p-6 md:p-10 space-y-6 fade-in pb-24 md:pb-10"><h2 class="text-2xl font-bold text-slate-900">Karir Coach AI</h2><div class="bg-indigo-600 p-8 rounded-3xl text-white shadow-xl"><textarea id="career-input" class="w-full bg-white/20 p-4 rounded-xl text-white placeholder-indigo-200 h-32 outline-none focus:bg-white/30 transition-all" placeholder="Ceritakan keahlianmu..."></textarea><button onclick="app.features.askCareer()" class="w-full bg-white text-indigo-600 font-bold py-3 rounded-xl mt-4 hover:bg-indigo-50 shadow-lg transition-all">Analisis Peluang</button></div></div>`,
+                cctv: () => `<div class="p-6 md:p-10 space-y-6 fade-in pb-24 md:pb-10"><h2 class="text-2xl font-bold text-slate-900">CCTV Pantau</h2><div class="grid md:grid-cols-3 gap-4">${['Waru','Suramadu','Malang','Gresik','Batu','Kediri'].map(l=>`<div class="bg-black rounded-xl aspect-video flex items-center justify-center relative group overflow-hidden shadow-lg"><i class="ph-fill ph-video-camera-slash text-slate-600 text-3xl group-hover:scale-110 transition-transform"></i><div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><i class="ph-fill ph-play-circle text-white text-4xl"></i></div><span class="absolute bottom-2 left-2 text-white text-[10px] bg-black/50 px-2 rounded backdrop-blur-sm">${l}</span></div>`).join('')}</div></div>`,
+                samsat: () => `<div class="p-6 md:p-10 text-center"><h2 class="text-2xl font-bold mb-4">E-Samsat</h2><div class="bg-white p-8 rounded-2xl shadow border max-w-md mx-auto"><input class="border p-2 rounded w-full mb-4 text-center font-bold outline-none focus:border-blue-500 transition-all" placeholder="Plat Nomor (L 1234 XX)"><button onclick="app.utils.modal('Pajak L 1234 XX: Rp 1.500.000')" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-blue-700 shadow-lg transition-all w-full">Cek Pajak</button></div></div>`,
+                
+                // FIXED NEWS VIEW: Populated and styled
+                news: () => `
+                    <div class="p-6 md:p-10 space-y-6 fade-in pb-24 md:pb-10">
+                        <h2 class="text-2xl font-bold text-slate-900">Jatim News</h2>
+                        <button onclick="app.features.checkHoax()" class="w-full bg-slate-800 text-white p-4 rounded-2xl shadow-lg flex justify-between items-center hover:bg-slate-700 transition-all transform hover:scale-[1.01]"><div class="text-left"><h3 class="font-bold">Cek Fakta & Anti-Hoax</h3><p class="text-xs text-slate-300">Cek berita mencurigakan via Google.</p></div><i class="ph-bold ph-shield-check text-2xl"></i></button>
+                        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            ${app.db.news.map(n => `
+                                <div class="bg-white p-5 rounded-2xl border border-slate-100 hover:shadow-xl cursor-pointer transition-all group h-full flex flex-col" onclick="app.features.readNews('${n.title.replace(/'/g, "\\'")}', '${n.content.replace(/'/g, "\\'")}', '${n.cat}')">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded uppercase tracking-wider">${n.cat}</span>
+                                        <span class="text-[10px] text-slate-400">${n.time}</span>
+                                    </div>
+                                    <div class="h-32 bg-slate-50 rounded-xl mb-3 flex items-center justify-center text-4xl group-hover:scale-105 transition-transform duration-300">${n.img}</div>
+                                    <h3 class="font-bold text-slate-800 leading-snug group-hover:text-blue-600 transition-colors flex-1">${n.title}</h3>
+                                    <div class="mt-3 flex items-center gap-1 text-xs text-slate-500 font-bold group-hover:text-blue-600">Baca Selengkapnya <i class="ph-bold ph-arrow-right"></i></div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`
+            },
+
+            features: {
+                toggleNotif: () => document.getElementById('notif-panel').classList.toggle('hidden'),
+                filterWisata: (t) => { app.state.wisataFilter = t; app.nav.to('wisata'); },
+                
+                // Transport
+                searchTransport() {
+                    const btn = document.querySelector('button[onclick="app.features.searchTransport()"]');
+                    const og = btn.innerHTML;
+                    btn.innerHTML = '<div class="loader mx-auto border-t-white"></div>';
+                    setTimeout(() => { btn.innerHTML = og; document.getElementById('trans-results').classList.remove('hidden'); }, 1000);
+                },
+                selectSeat(n, p) {
+                    const seats = Array(12).fill(0).map((_,i) => `<div onclick="this.classList.toggle('bg-blue-600');this.classList.toggle('text-white')" class="bg-slate-100 rounded p-2 text-center text-xs cursor-pointer hover:border-blue-500 border border-slate-300 transition-all">${i+1}A</div>`).join('');
+                    app.utils.modal(`<div class="space-y-4"><h3 class="font-bold text-center">Pilih Kursi - ${n}</h3><div class="grid grid-cols-4 gap-2 w-48 mx-auto">${seats}</div><button onclick="app.features.payQRIS(${p})" class="w-full bg-blue-600 text-white font-bold py-2 rounded-xl hover:bg-blue-700 transition-all shadow-lg">Bayar Rp ${p.toLocaleString()}</button></div>`);
+                },
+                payQRIS(p) {
+                    app.utils.modal(`<div class="text-center py-4"><h3 class="font-bold text-lg mb-4">Scan QRIS</h3><div class="w-40 h-40 bg-slate-900 mx-auto rounded-lg flex items-center justify-center text-white relative overflow-hidden shadow-inner"><div class="absolute inset-0 bg-white m-1 opacity-20"></div><div class="absolute w-full h-1 bg-green-500 top-0 animate-[scan_2s_infinite]"></div>QRIS</div><p class="font-bold text-xl mt-4">Rp ${p.toLocaleString()}</p><button onclick="app.utils.closeModal(); app.utils.toast('Sukses', 'Tiket terbit', '🎟️')" class="mt-4 text-blue-600 text-sm font-bold hover:underline">Simulasi Sukses</button></div><style>@keyframes scan{0%{top:0}100%{top:100%}}</style>`);
+                },
+                aiRoute() {
+                    const f = document.getElementById('tr-from').value; const t = document.getElementById('tr-to').value;
+                    app.utils.loading("Mencari rute cerdas (Google Search)...");
+                    app.ai.call(`Cari rute perjalanan terbaru dari ${f} ke ${t} di Jawa Timur menggunakan Google Search. Berikan opsi Kereta, Bus, dan Travel dengan estimasi harga dan waktu real-time. Format Markdown.`).then(r => app.utils.mdModal("Rute AI", r));
+                },
+
+                // Features restored & fixed
+                readNews(t, c, cat) { 
+                    app.utils.modal(`
+                        <div class="space-y-4">
+                            <span class="bg-blue-100 text-blue-700 text-[10px] font-bold px-2 py-1 rounded uppercase">${cat}</span>
+                            <h3 class="font-bold text-xl leading-tight text-slate-900">${t}</h3>
+                            <div class="prose text-slate-600 text-sm leading-relaxed border-t border-slate-100 pt-4">
+                                <p>${c}</p>
+                                <p class="mt-2">Kami terus memantau perkembangan berita ini untuk memberikan informasi yang paling akurat dan terpercaya bagi warga Jawa Timur.</p>
+                            </div>
+                            <div class="flex gap-2 mt-6">
+                                <button onclick="app.utils.closeModal()" class="flex-1 bg-slate-100 text-slate-700 py-3 rounded-xl font-bold hover:bg-slate-200 transition-all">Tutup</button>
+                                <button class="w-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center hover:bg-blue-100 transition-all"><i class="ph-bold ph-share-network"></i></button>
+                            </div>
+                        </div>
+                    `); 
+                },
+                checkHoax() { app.utils.modal(`<textarea id="hoax-in" class="w-full border p-3 rounded-xl h-32 text-sm focus:ring-2 focus:ring-slate-800 outline-none" placeholder="Tempel berita mencurigakan di sini..."></textarea><button onclick="app.features.execHoax()" class="w-full bg-slate-800 text-white py-3 rounded-xl mt-3 font-bold hover:bg-slate-700 transition-all">Cek Fakta Sekarang</button>`); },
+                execHoax() { 
+                    const t = document.getElementById('hoax-in').value; 
+                    if(!t) return;
+                    app.utils.loading("Memeriksa via Google..."); 
+                    app.ai.call(`Gunakan Google Search untuk memverifikasi berita ini: "${t}". Apakah ini hoax? Sertakan sumber jika ada.`).then(r => app.utils.mdModal("Hasil Cek Fakta", r)); 
+                },
+                analyzeStunting() { 
+                    const a = document.getElementById('child-age').value; const m = document.getElementById('child-menu').value; if(!a||!m) return; 
+                    app.utils.loading("Menganalisis Gizi..."); 
+                    app.ai.call(`Analisis gizi untuk pencegahan stunting pada anak usia ${a} dengan menu: "${m}". Gunakan data medis terkini. Berikan saran menu pengganti murah meriah dari bahan lokal.`).then(r => app.utils.mdModal("Analisis Gizi", r)); 
+                },
+                submitReport() { const t = document.getElementById('lapor-input').value; if(!t) return; document.getElementById('lapor-result').classList.remove('hidden'); app.ai.call(`Analisis laporan warga ini: "${t}". Tentukan Dinas Terkait dan Urgensi.`).then(r => document.getElementById('lapor-result').innerHTML = `<div class="prose text-sm">${marked.parse(r)}</div><button onclick="app.utils.toast('Terkirim', 'Laporan diproses', '✅');app.nav.to('dashboard')" class="w-full bg-slate-900 text-white py-2 rounded-lg mt-2 text-xs font-bold">Kirim Laporan</button>`); },
+                planTrip() { app.utils.modal(`<input id="t-dest" class="w-full border p-2 mb-2 rounded" placeholder="Tujuan"><button onclick="app.features.execPlan()" class="w-full bg-purple-600 text-white py-2 rounded font-bold">Buat Rencana</button>`); },
+                execPlan() { const d = document.getElementById('t-dest').value; app.utils.loading("Merencanakan via Google..."); app.ai.call(`Buatkan itinerary liburan ke ${d} di Jawa Timur. Cari info terbaru tentang tiket masuk dan jam buka via Google Search.`).then(r => app.utils.mdModal("Rencana Liburan", r)); },
+                askGuide(n) { app.utils.loading("Guide AI..."); app.ai.call(`Berikan panduan wisata lengkap untuk ${n} di Jawa Timur. Cari info hidden gems terbaru di Google.`).then(r => app.utils.mdModal("Guide: "+n, r)); },
+                calcProfit() { const b=document.getElementById('input-bbm').value; const c=document.getElementById('input-catch').value; if(b&&c) document.getElementById('result-calc').innerHTML = `Profit: Rp ${(c*25000 - b*10000).toLocaleString()}`; document.getElementById('result-calc').classList.remove('hidden'); },
+                askAgro() { const v=document.getElementById('ai-agro-input').value; if(v) { app.utils.loading("Diagnosa..."); app.ai.call(`Dr Tani, diagnosa penyakit tanaman ini: "${v}". Cari solusi terbaru di Google.`).then(r=>app.utils.mdModal("Diagnosa", r)); } },
+                consultUMKM() { app.utils.modal(`<textarea id="umkm-in" class="w-full border p-2 rounded h-24" placeholder="Produk..."></textarea><button onclick="app.features.execUMKM()" class="w-full bg-orange-600 text-white py-2 rounded mt-2">Analisis</button>`); },
+                execUMKM() { const v=document.getElementById('umkm-in').value; app.utils.loading("Strategi..."); app.ai.call(`Strategi pemasaran untuk produk UMKM Jatim: "${v}". Cari tren pasar saat ini di Google.`).then(r=>app.utils.mdModal("Strategi Bisnis", r)); },
+                askCareer() { const v=document.getElementById('career-input').value; if(v) { app.utils.loading("Analisis..."); app.ai.call(`Analisis peluang karir di Jawa Timur untuk skill: "${v}". Cari lowongan terkait di Google.`).then(r=>app.utils.mdModal("Saran Karir", r)); } },
+                addToCart(n) { app.utils.toast("Masuk Keranjang", `${n} ditambahkan.`, "🛒"); }
+            },
+
+            ai: {
+                open: () => document.getElementById('cak-jatim-window').classList.remove('hidden'),
+                toggleChat: () => document.getElementById('cak-jatim-window').classList.toggle('hidden'),
+                askWeather: (city) => { app.ai.toggleChat(); app.ai.autoSend(`Bagaimana cuaca di ${city} hari ini? Cari di Google.`); },
+                autoSend: (msg) => {
+                    const box = document.getElementById('chat-messages');
+                    box.innerHTML += `<div class="flex gap-3 flex-row-reverse fade-in"><div class="bg-blue-600 text-white p-3 rounded-2xl rounded-tr-none text-sm">${msg}</div></div>`;
+                    app.ai.call(msg).then(res => {
+                        box.innerHTML += `<div class="flex gap-3 fade-in"><div class="w-8 h-8 bg-blue-100 rounded-full flex-shrink-0 flex items-center justify-center text-xs">🤖</div><div class="bg-white p-3 rounded-2xl rounded-tl-none border border-slate-100 text-slate-700 text-sm prose prose-sm max-w-[85%]">${marked.parse(res)}</div></div>`;
+                        box.scrollTop = box.scrollHeight;
+                    });
+                },
+                sendMessage: async () => {
+                    const i = document.getElementById('chat-input'); const v = i.value; if(!v) return;
+                    i.value = ''; const h = document.getElementById('chat-messages');
+                    h.innerHTML += `<div class="flex gap-3 flex-row-reverse fade-in"><div class="bg-blue-600 text-white p-3 rounded-2xl rounded-tr-none text-sm">${v}</div></div>`;
+                    
+                    // Loading bubble
+                    const loadId = 'loading-' + Date.now();
+                    h.innerHTML += `<div id="${loadId}" class="flex gap-3 fade-in"><div class="w-8 h-8 bg-blue-100 rounded-full flex-shrink-0 flex items-center justify-center text-xs">🤖</div><div class="bg-white p-3 rounded-2xl rounded-tl-none border border-slate-100 text-slate-500 italic text-sm">Sedang mencari...</div></div>`;
+                    h.scrollTop = h.scrollHeight;
+
+                    const res = await app.ai.call(`Cak Jatim (Gunakan Google Search untuk data terbaru): ${v}`);
+                    document.getElementById(loadId).remove();
+                    h.innerHTML += `<div class="flex gap-3 fade-in"><div class="w-8 h-8 bg-blue-100 rounded-full flex-shrink-0 flex items-center justify-center text-xs">🤖</div><div class="bg-white p-3 rounded-2xl rounded-tl-none border border-slate-100 text-slate-700 text-sm prose prose-sm max-w-[85%]">${marked.parse(res)}</div></div>`;
+                    h.scrollTop = h.scrollHeight;
+                },
+                call: async (p) => {
+                    try {
+                        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, { 
+                            method:'POST', 
+                            headers:{'Content-Type':'application/json'}, 
+                            body:JSON.stringify({
+                                contents:[{parts:[{text:p}]}],
+                                tools: [{google_search: {}}] 
+                            }) 
+                        });
+                        const d = await r.json(); return d.candidates[0].content.parts[0].text;
+                    } catch(e) { return "Maaf, AI sedang sibuk."; }
+                }
+            },
+
+            hooks: {
+                bahari: () => new Chart(document.getElementById('fishChart'), { type:'bar', data:{labels:['Sn','Sl','Rb','Km','Jm'], datasets:[{label:'Tuna', data:[40,45,42,48,50], backgroundColor:'#2563eb'}]}, options:{maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{display:false},x:{grid:{display:false}}}} }),
+                agro: () => new Chart(document.getElementById('agroChart'), { type:'line', data:{labels:['M1','M2','M3','M4'], datasets:[{label:'Cabai', data:[35,40,38,45], borderColor:'#dc2626'}]}, options:{maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{display:false},x:{grid:{display:false}}}} })
+            },
+
+            utils: {
+                modal(h) { const m=document.getElementById('modal-content'); m.innerHTML=h; document.getElementById('modal-overlay').classList.remove('hidden'); m.classList.remove('hidden', 'scale-95', 'opacity-0'); },
+                loading(t) { this.modal(`<div class="text-center py-8"><div class="loader mx-auto mb-4 border-t-blue-600"></div><p class="text-slate-600 font-medium">${t}</p></div>`); },
+                mdModal(t, m) { this.modal(`<div class="p-6"><h3 class="font-bold text-xl mb-4 text-slate-900">${t}</h3><div class="prose text-sm max-w-none text-slate-600">${marked.parse(m)}</div><button onclick="app.utils.closeModal()" class="w-full bg-slate-900 text-white py-3 rounded-xl font-bold mt-6 hover:bg-slate-800 transition-all">Tutup</button></div>`); },
+                closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); document.getElementById('modal-content').classList.add('hidden', 'scale-95', 'opacity-0'); },
+                toast(t, m, i) { const el = document.getElementById('toast'); el.querySelector('h4').innerText=t; el.querySelector('p').innerText=m; el.querySelector('#toast-icon').innerText=i; el.classList.remove('-translate-y-32'); setTimeout(()=>el.classList.add('-translate-y-32'), 3000); }
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
